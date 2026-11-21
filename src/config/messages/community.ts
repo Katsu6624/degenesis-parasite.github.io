@@ -2,7 +2,7 @@ export const community = {
   fr: {
     viewStats: 'Voir les stats',
     viewStory: "Voir l'histoire",
-    statsHint: "Valeurs enregistrées à la publication, sans les bonus d'héritages.",
+    statsHint: "Les valeurs incluent les bonus (héritages, potentiels). La part issue des bonus est indiquée en rouge.",
     sectionAttributes: 'Attributs et compétences',
     sectionOrigins: 'Origines',
     sectionPotentials: 'Potentiels',
@@ -52,7 +52,7 @@ export const community = {
   en: {
     viewStats: 'View stats',
     viewStory: 'View story',
-    statsHint: 'Values saved at publication, without legacy bonuses.',
+    statsHint: 'Values include bonuses (legacies, potentials). The part coming from bonuses is shown in red.',
     sectionAttributes: 'Attributes and skills',
     sectionOrigins: 'Backgrounds',
     sectionPotentials: 'Potentials',
@@ -102,7 +102,7 @@ export const community = {
   de: {
     viewStats: 'Werte ansehen',
     viewStory: 'Geschichte ansehen',
-    statsHint: 'Bei der Veröffentlichung gespeicherte Werte, ohne Vermächtnis-Boni.',
+    statsHint: 'Die Werte enthalten Boni (Vermächtnisse, Potenziale). Der Anteil aus Boni wird rot angezeigt.',
     sectionAttributes: 'Attribute und Fertigkeiten',
     sectionOrigins: 'Hintergründe',
     sectionPotentials: 'Potenziale',

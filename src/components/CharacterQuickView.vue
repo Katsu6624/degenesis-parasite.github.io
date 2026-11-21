@@ -13,11 +13,11 @@
           <div v-for="group in attributeGroups" :key="group.name" class="qv-attr">
             <div class="qv-attr-head">
               <span>{{ $t(`attributes.${group.name}`) }}</span>
-              <strong>{{ group.value }}</strong>
+              <strong>{{ group.value }}<span v-if="group.bonus !== 0" class="qv-bonus">{{ signed(group.bonus) }}</span></strong>
             </div>
             <div v-for="skill in group.skills" :key="skill.name" class="qv-row">
               <span>{{ $t(`skills.${skill.name}`) }}</span>
-              <span class="qv-value">{{ skill.value }}</span>
+              <span class="qv-value">{{ skill.value }}<span v-if="skill.bonus !== 0" class="qv-bonus">{{ signed(skill.bonus) }}</span></span>
             </div>
             <div v-if="group.skills.length === 0" class="qv-none">{{ $t('community.noneValue') }}</div>
           </div>
@@ -28,7 +28,7 @@
             <h3 class="qv-section">{{ $t('community.sectionOrigins') }}</h3>
             <div v-for="o in origins" :key="o.name" class="qv-row">
               <span>{{ $t(`origins.${o.name}`) }}</span>
-              <span class="qv-value">{{ o.value }}</span>
+              <span class="qv-value">{{ o.value }}<span v-if="o.bonus !== 0" class="qv-bonus">{{ signed(o.bonus) }}</span></span>
             </div>
             <div v-if="origins.length === 0" class="qv-none">{{ $t('community.noneValue') }}</div>
           </div>
@@ -67,6 +67,8 @@
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { SkillsByAttribute } from '@/config/properties'
+import config from '@/config'
+import { computeEffectiveStats } from '@/util/effectiveStats'
 
 const props = defineProps<{
   modelValue: boolean
@@ -93,18 +95,44 @@ function pairs(key: string): Array<{ name: string; value: number }> {
 
 const attributeValues = computed(() => new Map(pairs('attributes').map((a) => [a.name, a.value])))
 const skillValues = computed(() => new Map(pairs('skills').map((s) => [s.name, s.value])))
+const originValues = computed(() => new Map(pairs('origins').map((o) => [o.name, o.value])))
+
+// Totals including bonuses (legacies, potentials...); falls back to the raw saved values if the calculation fails
+const effective = computed(() => (props.modelValue && props.mode === 'stats' ? computeEffectiveStats(props.data) : null))
+
+function signed(n: number): string {
+  return n > 0 ? `+${n}` : String(n)
+}
 
 const attributeGroups = computed(() =>
-  Array.from(SkillsByAttribute.entries()).map(([attribute, skills]) => ({
-    name: attribute.name,
-    value: attributeValues.value.get(attribute.name) ?? 1,
-    skills: skills
-      .map((skill) => ({ name: skill.name, value: skillValues.value.get(skill.name) ?? 0 }))
-      .filter((skill) => skill.value > 0),
-  }))
+  Array.from(SkillsByAttribute.entries()).map(([attribute, skills]) => {
+    const attr = effective.value?.attributes[attribute.name]
+    return {
+      name: attribute.name,
+      value: attr?.value ?? attributeValues.value.get(attribute.name) ?? 1,
+      bonus: attr?.bonus ?? 0,
+      skills: skills
+        .map((skill) => {
+          const stat = effective.value?.skills[skill.name]
+          return {
+            name: skill.name,
+            value: stat?.value ?? skillValues.value.get(skill.name) ?? 0,
+            bonus: stat?.bonus ?? 0,
+          }
+        })
+        .filter((skill) => skill.value > 0),
+    }
+  })
 )
 
-const origins = computed(() => pairs('origins').filter((o) => o.value > 0))
+const origins = computed(() =>
+  config.origins
+    .map((origin) => {
+      const stat = effective.value?.origins[origin.name]
+      return { name: origin.name, value: stat?.value ?? originValues.value.get(origin.name) ?? 0, bonus: stat?.bonus ?? 0 }
+    })
+    .filter((o) => o.value > 0)
+)
 const potentials = computed(() => pairs('potentials').filter((p) => p.value > 0))
 const legacies = computed(() => pairs('legacies').filter((l) => l.value > 0))
 
@@ -201,6 +229,13 @@ const story = computed(() => (typeof props.data.story === 'string' ? props.data.
 
 .qv-value {
   font-weight: 700;
+}
+
+.qv-bonus {
+  margin-left: 4px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: rgb(var(--v-theme-primary));
 }
 
 .qv-none {
