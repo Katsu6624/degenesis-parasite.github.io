@@ -89,13 +89,16 @@ export const Scalar: Rank = chroniclerRank(
   [Fuse]
 )
 
+// Shutter or Mediator minimum, PSY+Deception 6, Secrets 2
 export const Zero: Rank = chroniclerRank(
   'zero',
-  [atLeastSkill(Skills.cunning, 8), atLeastSkill(Skills.deception, 10)],
-  [atLeastOrigin(Origins.secrets, 4), atLeastOrigin(Origins.network, 6)],
+  [atLeastSkill(Skills.deception, 6)],
+  [atLeastOrigin(Origins.secrets, 2)],
   [],
   false,
-  0
+  0,
+  undefined,
+  [Shutter, Mediator]
 )
 
 export const Needle: Rank = chroniclerRank(
